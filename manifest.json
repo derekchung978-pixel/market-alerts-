@@ -1,0 +1,1 @@
+{"name": "Market Insight", "short_name": "Insight", "start_url": "./", "display": "standalone", "background_color": "#080a11", "theme_color": "#080a11", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

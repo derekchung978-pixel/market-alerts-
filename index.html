@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market Insight</title>
+<meta name="theme-color" content="#080a11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* layout: three swipe pages on phone, three columns on wide screens; no boxes, space and type only */
+:root{color-scheme:dark;--bg:#080a11;--raise:#ffffff14;--rule:#ffffff1c;--ink:#eef0f3;--soft:#98a2b1;--up:#3fb68b;--down:#e2606a;
+--head:Manrope,"Segoe UI",sans-serif;--ui:Manrope,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;top:0;bottom:0;left:0;width:400%;pointer-events:none}#sky img{width:100%;height:100%;max-width:none;object-fit:cover}
+@media(min-width:1100px){#sky{width:100%}}
+.app{position:relative;height:100%;display:flex;flex-direction:column;max-width:1320px;margin:0 auto}
+header{padding:14px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.brand{display:flex;justify-content:space-between;align-items:baseline}
+.brand b{font:600 21px var(--head)}.brand span{font-size:12px;color:var(--soft)}
+nav{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;border-bottom:1px solid var(--rule)}
+nav button{background:none;border:0;color:var(--soft);font:500 13px var(--ui);padding:9px 0;text-align:left;cursor:pointer}
+nav button[aria-current=true]{color:var(--ink)}
+nav i{position:absolute;left:0;bottom:-1px;width:25%;height:2px;background:var(--ink)}
+#pager{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pager::-webkit-scrollbar{display:none}
+section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:16px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));transform-origin:center top}
+.sym{font-size:13px;color:var(--soft)}
+.price{font-size:38px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.price em{font-size:15px;font-style:normal;margin-left:8px;letter-spacing:0}
+.up{color:var(--up)}.down{color:var(--down)}
+canvas{display:block;width:100%;height:260px;touch-action:pan-y;cursor:grab;margin-top:8px}
+.tools{display:flex;justify-content:space-between;margin:6px 0 26px}
+.tools div{display:flex;gap:4px}
+.tools button{background:none;border:0;color:var(--soft);font:500 13px var(--ui);min-width:40px;height:32px;border-radius:4px;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--raise);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.story{display:block;width:100%;background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:18px 0 20px;border-top:1px solid var(--rule);transition:transform .15s}
+.story:active{transform:scale(.97)}
+.story h2{font:700 24px/1.2 var(--head);text-wrap:balance;margin-bottom:8px}
+.story p{font-size:14px;color:var(--soft)}
+.story small{display:block;font-size:12px;margin-top:8px;color:var(--soft)}
+h3{font:600 19px var(--head);margin:6px 0 4px}
+.line{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:1fr auto 70px;gap:12px;padding:11px 0;border-top:1px solid var(--rule)}
+.line[aria-pressed=true]{background:var(--raise);box-shadow:0 0 0 8px var(--raise)}
+.line:active{transform:scale(.98)}
+.line span:nth-child(2){color:var(--soft)}.line span:last-child{text-align:right}
+.line small{display:block;color:var(--soft);font-size:12px}
+.brief h2{font:600 30px/1.15 var(--head);text-wrap:balance;margin:6px 0 16px}
+.brief p{font:400 17px/1.55 var(--head);margin-bottom:16px}
+.brief h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.brief>.when:first-child{margin-top:170px}
+@media(min-width:1100px){.brief>.when:first-child{margin-top:0}}
+#nasdaq h2{font:600 28px/1.18 var(--head);margin:4px 0 10px;text-wrap:balance}#nasdaq p{font:400 16px/1.55 var(--head);margin-bottom:6px}#nasdaq h3{margin-top:24px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--rule)}.kv b{font-weight:500}
+.price{font-family:var(--num,var(--ui))}
+.step{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--rule);line-height:1.55}.step span{font-size:12px;font-weight:600;color:var(--soft);padding-top:2px}
+.event{border-top:1px solid var(--rule);padding:18px 0 6px}
+.brief .event h3{font:600 21px/1.25 var(--head);margin:0 0 6px}.brief .event p{font:400 15px/1.5 var(--ui);margin:0 0 10px;color:var(--soft)}
+.brief .event p.watch{font:400 17px/1.45 var(--head);color:var(--ink)}
+.effects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.effects span{font-size:12px;color:var(--soft)}.effects b{display:block;font-size:15px;font-weight:600}
+.when{font-size:12px;color:var(--soft)}
+.later{border-top:1px solid var(--rule);padding-top:16px;margin-top:8px}
+.note{font-size:12px;color:var(--soft);margin-top:20px}
+#sheet{position:fixed;inset:0;background:#080a11f5;padding:calc(env(safe-area-inset-top) + 20px) max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left));overflow-y:auto;z-index:20}
+#sheet div{max-width:560px;margin:0 auto}
+#sheet button{background:var(--raise);border:0;color:var(--ink);font:500 14px var(--ui);padding:9px 16px;border-radius:4px;cursor:pointer;margin-bottom:24px}
+#sheet h2{font:600 32px/1.15 var(--head);margin-bottom:14px}#sheet p{font:400 18px/1.55 var(--head);margin-bottom:14px}
+@media(min-width:1100px){nav{display:none}#pager{gap:8px;border-top:1px solid var(--rule);margin-top:12px}section{flex:1 1 0}section+section{border-left:1px solid var(--rule)}}
+/* polish: one spacing rhythm, soft segmented controls, fading scroll edge */
+header{padding-top:18px}
+.brand{align-items:center}.brand b{font-weight:700;font-size:22px;letter-spacing:-.02em}.brand span{font-size:11px}
+nav{margin-top:14px;padding:4px;border:0;border-radius:99px;background:#ffffff0f;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav button{position:relative;z-index:1;text-align:center;padding:9px 0;font-weight:600;border-radius:99px;transition:color .25s}
+nav i{top:4px;bottom:4px;left:4px;height:auto;width:calc((100% - 8px)/4);border-radius:99px;background:#ffffff1f}
+section{padding-top:22px;padding-bottom:48px;overscroll-behavior:contain;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(transparent,#000 20px);mask-image:linear-gradient(transparent,#000 20px)}
+.sym,.when{font-size:12px;font-weight:600;letter-spacing:.02em}
+.price{font-size:40px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
+canvas{margin-top:14px}
+.tools{margin:12px 0 32px}.tools div{gap:2px;padding:3px;border-radius:99px;background:#ffffff0d}
+.tools button{border-radius:99px;min-width:44px;height:30px;font-weight:600;transition:background .2s,color .2s,transform .12s}
+.tools button:active{transform:scale(.92)}
+h2,h3{letter-spacing:-.02em;text-wrap:balance}p{text-wrap:pretty}
+h3,#nasdaq h3{font-size:18px;font-weight:700;margin:34px 0 10px}
+#markets h3:first-of-type{margin-top:0}#also{margin-top:0}
+.story{padding:22px 0;font-family:var(--ui)}.story h2{font-size:22px;line-height:1.28;margin-bottom:8px}.story p{line-height:1.55}.story small{margin-top:10px}
+#nasdaq h2,.brief h2{font-size:26px;line-height:1.25;margin:8px 0 14px}
+#nasdaq p{font-size:15px;line-height:1.65}
+.line{padding:13px 0;align-items:center;transition:background .2s,transform .12s}
+.line[aria-pressed=true]{box-shadow:none;border-radius:14px;border-top-color:transparent;width:calc(100% + 24px);margin:0 -12px;padding:13px 12px}
+.line[aria-pressed=true]+.line{border-top-color:transparent}
+.step{grid-template-columns:78px 1fr;padding:15px 0;font-size:14px}
+.kv{padding:13px 0}
+.event{padding:24px 0 10px}.brief .event h3{font-size:19px;margin:0 0 8px}.effects{margin:16px 0;gap:12px}
+.later{padding-top:22px;margin-top:14px}.later p{margin:6px 0 20px}
+@media(min-width:1100px){section{-webkit-mask-image:none;mask-image:none}}
+/* page dots: the current page stretches into a labelled bar */
+nav{display:flex;justify-content:center;align-items:center;gap:0;margin:0;padding:6px 0 10px;background:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav button{display:flex;justify-content:center;align-items:center;min-width:22px;height:34px;padding:0 4px;border-radius:99px}
+nav button span{display:block;overflow:hidden;white-space:nowrap;width:7px;height:7px;border-radius:99px;background:#ffffff45;color:transparent;font:700 12px/26px var(--ui);text-align:center;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}
+nav button[aria-current=true] span{width:92px;height:26px;background:#eef0f3;color:#080a11}
+@media(min-width:1100px){nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>header{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}nav{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}.empty{color:var(--soft);padding:14px 0}a.more{color:var(--ink);font-size:16px}#brief>.when:first-child{margin-top:170px}@media(min-width:1100px){#brief>.when:first-child{margin-top:0}}.story.flag small{color:#e9b44c}</style></head><body>
+<div id="sky" aria-hidden="true"><img alt="" src="sky.jpg"></div>
+<div class="app">
+<header><div class="brand"><b>Market Insight</b><span id="status">Loading</span></div></header>
+<main id="pager">
+<section id="today"><div class="chart"></div><div id="stories"></div></section>
+<section id="nasdaq"><div class="chart"></div>
+  <div class="when">Nasdaq rundown</div><h2 id="nq-head"></h2><p id="nq-text"></p>
+  <h3>Why it moved</h3><div class="when" id="written"></div><div id="why"></div>
+  <h3>What to watch</h3><div id="watch"></div>
+  <h3>Levels to watch</h3><div id="levels"></div>
+  <h3>Pulling it down</h3><div id="downs"></div>
+  <h3>Holding it up</h3><div id="ups"></div>
+  <h3>Coming up</h3><div id="coming"></div>
+</section>
+<section id="markets"><div class="chart"></div>
+  <h3>What’s moving it</h3><div id="drivers"></div><h3>Also watching</h3><div id="also"></div>
+</section>
+<section id="briefing" class="brief"><div id="brief"></div></section>
+</main>
+<nav><button><span>Today</span></button><button><span>Nasdaq</span></button><button><span>Markets</span></button><button><span>Briefing</span></button></nav>
+</div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="st" hidden><div><button id="close">Close</button><h2 id="st"></h2><p id="sp"></p><p><a class="more" id="sm" target="_blank" rel="noopener">Read the full story</a></p><span class="when" id="sw"></span></div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const anim={duration:calm?0:300,easing:"cubic-bezier(.2,.8,.2,1)"};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const add=(p,...kids)=>{p.append(...kids);return p};
+const num=(v,d=2)=>v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>(v>0?"+":"")+v.toFixed(2)+"%";
+const tone=v=>v<0?"down":"up";
+const clock=t=>new Date(t*1000).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+const stamp=t=>new Date(t*1000).toLocaleDateString("en-US",{weekday:"short"})+" "+clock(t);
+let D=null,picked="ES";
+
+function makeChart(host){
+  host.innerHTML='<div class="sym"></div><div class="price"></div><canvas></canvas><div class="tools"><div><button data-tf="m15" aria-pressed="true">15m</button><button data-tf="h1" aria-pressed="false">1h</button></div><div><button data-z="1.3" aria-label="Zoom out">−</button><button data-z="0.77" aria-label="Zoom in">+</button></div></div>';
+  const cv=host.querySelector("canvas"),x=cv.getContext("2d");
+  let m=null,tf="m15",show=44,off=0;
+  const bars=()=>m?m[tf]:[];
+  const clamp=()=>{show=Math.min(120,Math.max(15,show));off=Math.max(0,Math.min(bars().length-show,off))};
+  function draw(){
+    const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;cv.width=w*r;cv.height=h*r;x.scale(r,r);
+    const all=bars();if(!all.length||!w)return;
+    const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+    const n=Math.min(all.length,Math.round(show)),end=all.length-Math.round(off),part=all.slice(end-n,end);
+    const lo=Math.min(...part.map(c=>c[3])),hi=Math.max(...part.map(c=>c[2])),pw=w-52,y=q=>8+(hi-q)/(hi-lo||1)*(h-16),step=pw/n,dp=m.price<1000?2:0;
+    x.font="11px "+v("--ui");x.textBaseline="middle";
+    for(let k=0;k<4;k++){const q=lo+(hi-lo)*k/3;x.fillStyle=v("--rule");x.fillRect(0,Math.round(y(q)),pw,1);x.fillStyle=v("--soft");x.fillText(num(q,dp),pw+8,y(q))}
+    part.forEach(([,o,H,L,c],i)=>{x.fillStyle=v(c>=o?"--up":"--down");const mid=i*step+step/2;x.fillRect(mid-.5,y(H),1,y(L)-y(H));x.fillRect(mid-step*.35,Math.min(y(o),y(c)),step*.7,Math.max(1,Math.abs(y(o)-y(c))))});
+  }
+  host.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{show*=+b.dataset.z;clamp();draw()});
+  host.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{tf=b.dataset.tf;off=0;show=44;host.querySelectorAll("[data-tf]").forEach(o=>o.setAttribute("aria-pressed",o===b));draw()});
+  const pts=new Map();let gap=0;
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,e.clientX);gap=0};
+  cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};
+  cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,e.clientX);
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.abs(a-b)||1;if(gap)show*=gap/d;gap=d}else off+=(e.clientX-prev)/((cv.clientWidth-52)/show);clamp();draw()};
+  cv.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();show*=e.deltaY>0?1.08:.92;clamp();draw()},{passive:false});
+  cv.ondblclick=()=>{show=44;off=0;draw()};
+  new ResizeObserver(draw).observe(cv);document.fonts.ready.then(draw);
+  return data=>{if(!data)return;if(!m||m.id!==data.id){off=0;show=44}m=data;
+    host.querySelector(".sym").textContent=m.name;
+    const p=host.querySelector(".price");p.replaceChildren(num(m.price),el("em",tone(m.chg),pct(m.chg)));
+    cv.setAttribute("aria-label",m.name+" candlestick chart");clamp();draw()};
+}
+const [c1,c2,c3]=$$(".chart").map(makeChart);
+
+let origin;
+function openStory(b,n){origin=b;$("#st").textContent=n.title;$("#sp").textContent=n.source;$("#sw").textContent=stamp(n.time);
+  const a=$("#sm");a.hidden=!/^https?:/.test(n.link);if(!a.hidden)a.href=n.link;$("#sheet").hidden=false;
+  $("#sheet").animate([{transform:"scale(.94)",opacity:0},{transform:"none",opacity:1}],anim);$("#close").focus()}
+$("#close").onclick=()=>{$("#sheet").hidden=true;origin&&origin.focus()};
+
+const step=(label,text)=>add(el("div","step"),el("span",null,label),el("div",null,text));
+const kv=(a,b,cls)=>add(el("div","kv"),el("span",null,a),el("b",cls,b));
+const fill=(id,kids,empty)=>$(id).replaceChildren(...(kids.length?kids:[el("div","empty",empty)]));
+
+function renderMarkets(){
+  const by=Object.fromEntries(D.markets.map(m=>[m.id,m]));
+  c3(by[picked]||by.ES||D.markets[0]);
+  for(const [id,group] of [["#drivers","driver"],["#also","also"]])
+    fill(id,D.markets.filter(m=>m.group===group).map(m=>{
+      const b=el("button","line");b.setAttribute("aria-pressed",m.id===picked);
+      add(b,add(el("span",null,m.name),el("small",null,m.sub)),el("span",null,num(m.price)),el("span",tone(m.chg),pct(m.chg)));
+      b.onclick=()=>{picked=m.id;renderMarkets();$("#markets").scrollTo({top:0,behavior:calm?"auto":"smooth"})};return b}),"Not available right now");
+}
+
+function render(){
+  const by=Object.fromEntries(D.markets.map(m=>[m.id,m])),q=by.MNQ,now=Date.now()/1000,b=D.brief;
+  $("#status").textContent=(now-D.updated>2700?"Delayed, updated ":"Updated ")+clock(D.updated);
+  c1(q);c2(q);renderMarkets();
+
+  const coming=D.events.filter(e=>e.time>now);
+  const stories=coming.slice(0,1).map(e=>({title:e.title+", "+stamp(e.time),line:[e.forecast&&"Forecast "+e.forecast,e.previous&&"Previous "+e.previous].filter(Boolean).join(". ")||"Expect faster swings around the release.",source:"Economic calendar, high impact",flag:true}));
+  stories.push(...D.news.slice(0,6).map(n=>({...n,line:"",flag:n.big})));
+  fill("#stories",stories.map(n=>{const s=el("button","story"+(n.flag?" flag":""));
+    add(s,el("h2",null,n.title),...(n.line?[el("p",null,n.line)]:[]),el("small",null,n.source+(n.time?", "+stamp(n.time):"")));
+    s.onclick=()=>n.time&&openStory(s,n);return s}),"No market headlines in the last 24 hours");
+
+  if(q){
+    const where=(q.price-q.low)/(q.high-q.low||1);
+    $("#nq-head").textContent=`Nasdaq is ${Math.abs(q.chg)<.15?"close to flat":q.chg>0?"higher":"lower"}, trading ${where>.66?"near today’s high":where<.33?"near today’s low":"in the middle of today’s range"}`;
+    fill("#levels",[["Today’s high",q.high],["Current price",q.price],["Previous close",q.prev],["Today’s low",q.low]].filter(a=>a[1]).sort((a,c)=>c[1]-a[1]).map(([n,v])=>kv(n,num(v))),"Not available");
+  }
+  $("#nq-text").textContent=b?b.summary:"";
+  const noAi=D.has_ai?"The first briefing hasn’t been written yet.":"Add your free Gemini key to turn on written briefings.";
+  $("#written").textContent=b?"Written "+stamp(b.written)+". Updates at 8:00 AM, 1:00 PM and 5:00 PM.":"";
+  fill("#why",b?(b.why||[]).map(w=>step(w.time,w.text)):[],noAi);
+  const watch=q?[step("Next minutes",`Today’s low at ${num(q.low)} and high at ${num(q.high)}. A clean break of either one can speed up the move.`)]:[];
+  if(b)watch.push(step("Next hours",b.next_hours),step("Next days",b.next_days));
+  fill("#watch",watch,"Not available");
+
+  const weight=D.markets.filter(m=>m.group==="driver"&&m.id!=="VIX");
+  const against=m=>m.id==="TNX"?m.chg>0:m.chg<0;
+  const list=down=>weight.filter(m=>against(m)===down&&m.chg).sort((a,c)=>Math.abs(c.chg)-Math.abs(a.chg)).slice(0,3).map(m=>kv(m.name,pct(m.chg),tone(m.chg)));
+  fill("#downs",list(true),"Nothing major");fill("#ups",list(false),"Nothing major");
+  fill("#coming",coming.map(e=>kv(e.title,stamp(e.time))),"No high-impact events left this week");
+
+  const box=$("#brief");box.replaceChildren();
+  if(!b){box.append(el("div","when","Briefing"),el("h2",null,noAi));return}
+  box.append(el("div","when",b.label+" briefing, "+stamp(b.written)),el("h2",null,b.headline));
+  for(const e of b.events||[]){
+    const fx=el("div","effects");
+    for(const f of e.effects||[]){const d=String(f.dir).toLowerCase();
+      add(fx,add(el("span",null,f.name),el("b",d==="down"?"down":d==="up"?"up":"",d==="down"?"▼ Lower":d==="up"?"▲ Higher":"Unclear")))}
+    box.append(add(el("div","event"),el("h3",null,e.title),el("p",null,e.what),fx,el("p","watch",e.watch),el("div","when","Confidence: "+e.confidence)));
+  }
+  box.append(el("div","note","Likely effects are AI estimates and can be wrong. This is not trade advice."));
+}
+
+async function load(){
+  try{const r=await fetch("data.json?"+Date.now());if(!r.ok)throw 0;D=await r.json();render()}
+  catch(e){console.error(e);$("#status").textContent="Can’t load data"}
+}
+
+const pager=$("#pager"),tabs=$$("nav button"),pages=$$("section");
+function sync(){
+  const t=pager.scrollLeft/pager.clientWidth,wide=innerWidth>=1100;
+  $("#sky").style.transform=wide?"none":`translateX(${-t*25}%)`;
+  tabs.forEach((b,i)=>b.setAttribute("aria-current",Math.round(t)===i));
+  pages.forEach((s,i)=>{const d=wide||calm?0:Math.min(1,Math.abs(t-i));s.style.transform=`scale(${1-d*.07})`;s.style.opacity=1-d*.5});
+}
+tabs.forEach((b,i)=>b.onclick=()=>pages[i].scrollIntoView({behavior:calm?"auto":"smooth",inline:"start",block:"nearest"}));
+pager.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);sync();
+load();setInterval(load,60000);document.addEventListener("visibilitychange",()=>document.hidden||load());
+</script>
+</body></html>
