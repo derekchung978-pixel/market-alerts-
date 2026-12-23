@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: market-alerts
@@ -15,7 +17,10 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +34,7 @@ jobs:
       - name: Check markets and notify
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FORCE_REPORT: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           test -n "$NTFY_TOPIC" || { echo "Add the NTFY_TOPIC secret first"; exit 1; }
@@ -40,3 +46,14 @@ jobs:
         with:
           path: state.json
           key: state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Package the app
+        if: always() && hashFiles('site/index.html') != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publish the app
+        id: deploy
+        if: always() && hashFiles('site/index.html') != ''
+        uses: actions/deploy-pages@v4
